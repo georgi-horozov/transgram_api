@@ -7,11 +7,10 @@ from django.views import generic as views
 from transgram.documents.forms import DocumentCreateForm
 from transgram.documents.models import Document
 
-
 UserModel = get_user_model()
 
 
-class DocumentCreateView(views.CreateView):
+class DocumentCreateView(LoginRequiredMixin, views.CreateView):
     model = Document
     form_class = DocumentCreateForm
     template_name = "documents/upload_document.html"
@@ -42,14 +41,15 @@ class DocumentCreateView(views.CreateView):
         form.instance.user = self.request.user
         return super().form_valid(form)
 
+    def form_invalid(self, form):
+        print("FORM ERRORS:", form.errors)  # Check your terminal!
+        return super().form_invalid(form)
+
 
 class DocumentsHistoryView(LoginRequiredMixin, views.ListView):
     model = Document
-    template_name = 'documents/documents_history.html'
-    context_object_name = 'documents'
+    template_name = "documents/documents_history.html"
+    context_object_name = "documents"
 
     def get_queryset(self):
-        return Document.objects.filter(user = self.request.user)
-
-
-
+        return Document.objects.filter(user=self.request.user)
